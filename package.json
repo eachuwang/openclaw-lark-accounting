@@ -1,0 +1,37 @@
+{
+  "name": "lark-accounting",
+  "version": "1.0.0",
+  "description": "飞书多维表格家庭财务账本 CLI - 智能记账/账单查询/财务分析",
+  "main": "src/index.js",
+  "bin": {
+    "lark-accounting": "./bin/lark-accounting.js"
+  },
+  "scripts": {
+    "start": "node ./bin/lark-accounting.js",
+    "create-base": "node ./bin/lark-accounting.js create-base",
+    "record": "node ./bin/lark-accounting.js record",
+    "query": "node ./bin/lark-accounting.js query",
+    "analyze": "node ./bin/lark-accounting.js analyze"
+  },
+  "keywords": [
+    "feishu",
+    "lark",
+    "bitable",
+    "accounting",
+    "finance",
+    "openclaw"
+  ],
+  "author": "Joe Wang",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "inquirer": "^8.2.5",
+    "ora": "^5.4.1",
+    "table": "^6.9.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

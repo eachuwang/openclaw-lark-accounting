@@ -1,231 +1,232 @@
 # lark-accounting
 
-飞书多维表格家庭财务账本 OpenClaw 技能。
+飞书多维表格家庭财务账本 CLI。
 
-一个完整的家庭财务管理系统，支持智能记账、账单查询、财务分析和 CFO 驾驶舱仪表盘。
+一个跨平台的命令行工具，支持智能记账、账单查询、财务分析，适用于任何 AI Agent（OpenClaw / Claude Code / Cursor / OpenCode / Hermes 等）。
 
-![版本](https://img.shields.io/badge/version-1.0.0-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+[![npm](https://img.shields.io/badge/npm-lark--accounting-blue)](https://www.npmjs.com/package/lark-accounting)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
 ---
 
-## 功能概览
+## 功能
 
-| 工具 | 触发关键词 | 功能 |
-|------|-----------|------|
-| `create-accounting-base` | 创建账本 | 从零创建完整财务账本（含5张表+仪表盘） |
-| `smart-record` | 记一笔账、帮我记账 | 自然语言记账，解析→确认→录入 |
-| `query-records` | 查账单、看看支出 | 多维度查询流水记录 |
-| `financial-analysis` | 财务分析、分析一下 | 专业财务诊断+优化建议 |
+| 命令 | 说明 |
+|------|------|
+| `lark-accounting create-base` | 从零创建完整财务账本（5张表 + 仪表盘） |
+| `lark-accounting record` | 智能记账：交互式 / 参数式 |
+| `lark-accounting query` | 账单查询：按时间/分类/账户 |
+| `lark-accounting analyze` | 财务分析：收支诊断 + 优化建议 |
+
+---
+
+## 安装
+
+```bash
+# npm 全局安装
+npm install -g lark-accounting
+
+# 或本地安装
+npm install lark-accounting
+```
+
+### 前置依赖
+
+1. **lark-cli**（飞书官方 CLI）
+   ```bash
+   npm install -g @larksuite/oapi-sdk-cli
+   lark-cli auth login
+   ```
+
+2. **环境变量**
+   ```bash
+   export LARK_BASE_ID=<你的 Base Token>
+   export LARK_ACCESS_TOKEN=<你的 Access Token>
+   ```
 
 ---
 
 ## 快速开始
 
-### 前置要求
-
-- [OpenClaw](https://github.com/openclaw/openclaw) 已安装
-- [lark-cli](https://github.com/larksuite/oapi-sdk-cli) 已配置
-- 飞书账号已开通多维表格权限
-
-### 安装
-
 ```bash
-# 克隆仓库
-git clone https://github.com/你的用户名/openclaw-lark-accounting.git
+# 创建账本（首次使用）
+lark-accounting create-base
 
-# 安装 skill（通过 OpenClaw）
-openclaw skill install ./openclaw-lark-accounting
+# 记账（交互式）
+lark-accounting record --interactive
 
-# 或直接放入 skills 目录
-cp -r openclaw-lark-accounting ~/.agents/skills/
+# 记账（参数式）
+lark-accounting record --amount 15 --account 招行卡 --category 餐饮
+
+# 查询本月账单
+lark-accounting query --period thismonth
+
+# 财务分析
+lark-accounting analyze
 ```
-
-### 配置
-
-1. **初始化 lark-cli 认证**
-   ```bash
-   lark-cli auth login
-   ```
-
-2. **创建账本**（对话中触发）
-   ```
-   用户：创建一个账本
-   ```
-
-3. **开始记账**
-   ```
-   用户：记一笔账，今天中午吃牛肉面花了15块，用招行卡付的
-   ```
 
 ---
 
-## 工具详解
+## 命令详解
 
-### 1. create-accounting-base（创建账本）
+### create-base
 
 从零创建完整的家庭财务账本，包含：
 
-**5张数据表：**
+- **5张数据表**：流水账表、账户管理表、负债台账表、投资台账表、分类映射表
+- **18个仪表盘区块**：CFO 驾驶舱
+- **表间关联**：付款账户 link、分类映射表联动、跨表净资产汇总
 
-| 表名 | 说明 |
-|------|------|
-| 流水账表 | 收支记录流水 |
-| 账户管理表 | 账户余额管理 |
-| 负债台账表 | 贷款/分期管理 |
-| 投资台账表 | 投资收益追踪 |
-| 分类映射表 | 二级→一级分类映射 |
-
-**18个仪表盘区块：**
-- 第一战区：家庭总净资产、本月净储蓄/总收入/总支出
-- 第二战区：负债结构、还款进度、成员负债对比
-- 第三战区：收支趋势、消费结构、家庭成员贡献
-- 第四战区：投资收益、收益率排行、投资分布
-
-**表间关联：**
-```
-流水账表 ──付款账户──→ 账户管理表
-流水账表 ──二级分类──→ 分类映射表 ──一级分类
-账户管理表 ──当前余额──→ 净资产汇总（跨表公式）
+```bash
+lark-accounting create-base
 ```
 
-### 2. smart-record（智能记账）
+### record
 
-**对话流程：**
-```
-用户：我中午吃牛肉面花了15块，用招行信用卡付的
-AI  ：请确认以下记账信息：
-      - 日期：2026-04-15
-      - 收支类型：支出
-      - 金额：¥15
-      - 二级分类：餐饮
-      - 付款账户：招行信用卡
-      - 备注：午餐：牛肉面
-      请回复"确认"后录入
-用户：确认
-AI  ：录入成功！✅
+智能记账，支持两种模式：
+
+**交互式（推荐新手）：**
+```bash
+lark-accounting record --interactive
+# 依次输入：日期、收支类型、金额、二级分类、账户、备注
 ```
 
-**支持的快捷说法：**
-- "今天"、"昨天"、"上周" → 自动推断日期
-- "花了"、"买了"、"吃了" → 识别为支出
-- "赚了"、"发了"、"到账" → 识别为收入
-- 金额："15块"、"38元"、"100" 均支持
-
-### 3. query-records（账单查询）
-
-**常用查询：**
-```
-用户：本月花了多少钱
-用户：看看我上个月的支出
-用户：招行卡的消费记录
-用户：餐饮类消费有多少
+**参数式（适合 AI 调用）：**
+```bash
+lark-accounting record \
+  --date 2026-04-15 \
+  --amount 15 \
+  --type 支出 \
+  --category 餐饮 \
+  --account 招行信用卡 \
+  --note 午餐：牛肉面
 ```
 
-**时间关键词：** 今天/昨天/本周/本月/上月/近3个月/近6个月/近一年
+**自然语言解析（AI 模式）：**
+```bash
+lark-accounting record "今天中午吃牛肉面花了15块，用招行卡付的"
+```
 
-### 4. financial-analysis（财务分析）
+### query
 
-**分析维度：**
-- 💰 收支健康：储蓄率、必要支出率、弹性支出率
+账单查询：
+
+```bash
+# 本月所有流水
+lark-accounting query
+
+# 指定时间范围
+lark-accounting query --period thismonth    # 本月
+lark-accounting query --period lastmonth     # 上月
+lark-accounting query --period last3m        # 近3个月
+
+# 筛选类型
+lark-accounting query --type 支出 --period thismonth
+
+# JSON 格式输出（适合程序解析）
+lark-accounting query --output json
+```
+
+**时间范围参数：** `today` / `yesterday` / `thisweek` / `thismonth` / `lastmonth` / `last3m` / `last6m` / `lasty`
+
+### analyze
+
+财务分析报告：
+
+```bash
+lark-accounting analyze
+```
+
+**输出内容：**
+- 💰 收支健康：储蓄率、必要/弹性/固定支出占比
 - 🏦 资产负债：总资产、总负债、净资产、资产负债率
-- 📊 负债诊断：负债期限、月供负担率、加权利率
-- 📈 投资诊断：持仓收益率、亏损占比
+- 📊 负债健康：各贷款剩余本金、利率、还款进度
+- 📈 投资健康：持仓收益率、浮动盈亏
+- 💡 优化建议：根据指标匹配生成个性化建议
 
-**输出示例：**
+---
 
+## AI Agent 集成
+
+所有 AI Agent 都可以通过 **shell 执行** 调用本工具：
+
+### OpenClaw Skill 调用
+
+```javascript
+// 在 OpenClaw skill 中调用
+const { execSync } = require('child_process');
+
+// 记账
+execSync('lark-accounting record --amount 15 --account 招行卡 --category 餐饮');
+
+// 查询
+const result = execSync('lark-accounting query --period thismonth --output json');
+const data = JSON.parse(result);
+
+// 分析
+execSync('lark-accounting analyze');
 ```
-📊 财务分析报告（2026年4月）
 
-💰 收支健康诊断
-本月收入：¥15,000 | 本月支出：¥8,500
-本月净储蓄：¥6,500 | 储蓄率：43.3% ✅ 优秀
+### Claude Code Tool 调用
 
-🏦 资产负债诊断
-总资产：¥485,000 | 总负债：¥190,000
-净资产：¥295,000 | 资产负债率：39.2% ✅ 健康
+```json
+{
+  "tools": [
+    {
+      "name": "lark_accounting",
+      "description": "飞书财务账本操作",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": ["create-base", "record", "query", "analyze"],
+            "description": "操作命令"
+          },
+          "args": {
+            "type": "object",
+            "description": "命令参数"
+          }
+        }
+      }
+    }
+  ]
+}
+```
 
-💡 优化建议
-1. ✅ 储蓄率优秀，继续保持当前支出习惯
-2. 💡 建议提前还款车贷，释放月现金流约¥1,600
-3. 💡 当前应急储备约2.5个月，建议补充至3个月以上
+### Cursor / OpenCode / Hermes
+
+直接执行 shell 命令即可：
+```bash
+lark-accounting record --amount 15 --account 招行卡
 ```
 
 ---
 
-## 字段说明
+## 环境变量
 
-### 账户管理表
-
-| 字段 | 类型 | 说明 |
+| 变量 | 说明 | 必填 |
 |------|------|------|
-| 账户名称 | text | 格式："卡名(持有人)"，如"招行储蓄卡(张三)" |
-| 账户持有人 | user | 多选 |
-| 账户类型 | select | 现金资产/信用卡/短期负债 |
-| 初始余额 | currency | 用户校准的真实余额基准 |
-| 是否算净资产 | checkbox | 参与净资产汇总计算 |
-| 当前余额 | formula | 初始余额 + 流水账实际现金流汇总 |
-
-### 负债台账表
-
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| 负债名称 | text | 格式："名称(归属人)"，如"Model Y车贷(张三)" |
-| 负债归属人 | user | 多选 |
-| 贷款总本金 | currency | 原始贷款金额 |
-| 贷款总期数 | number | 总分期期数 |
-| 已还期数 | number | 手动更新 |
-| 年化利率 | number | 存数字如 3.35 |
-| 分期利息 | currency | 总利息金额 |
-| 每月应还本息 | currency | 月供金额 |
-| 剩余本金 | formula | 自动计算 |
-| 剩余利息 | formula | 自动计算（简化等额本息近似） |
-| 还款进度 | formula | 已还期数/总期数 |
-| 还款状态 | formula | 进行中/已还清/未还款 |
-| 预计结清日期 | formula | 自动推算 |
-
-### 分类映射表
-
-用户可直接在飞书里编辑，新增二级分类无需修改公式：
-
-| 二级分类 | 一级分类 |
-|---------|---------|
-| 餐饮/交通/日用/水电煤 | 生存开支 |
-| 奶茶/娱乐/服饰/零食/旅游/电子产品 | 弹性消费 |
-| 房贷/车贷/房租/保险 | 固定开支 |
-| 基础薪资 | 工资收入 |
-| 兼职/顺风车 | 副业收入 |
-| 理财 | 理财收入 |
-| 补贴/报销 | 其他收入 |
-
----
-
-## 自定义配置
-
-### 修改默认账户
-
-在 `账户管理表` 中添加/修改账户记录，skill 会实时查询最新账户列表。
-
-### 修改分类映射
-
-在 `分类映射表` 中添加新行即可，无需修改任何公式。
-
-### 调整仪表盘
-
-仪表盘区块配置详见 `references/dashboard-config.md`（待补充）。
+| `LARK_BASE_ID` | 飞书 Base Token | 是 |
+| `LARK_ACCESS_TOKEN` | 飞书 Access Token | 是 |
 
 ---
 
 ## 常见问题
 
-**Q: 公式出现错误怎么办？**
-A: 检查 `当前余额` 公式是否正确引用了流水账表的链接字段。关联字段需确保两端字段名称完全一致。
+**Q: 提示"未授权"？**
+```bash
+lark-cli auth login
+```
 
-**Q: 如何添加新的二级分类？**
-A: 直接在 `分类映射表` 中添加新行，填入二级分类名称和对应的一级分类，一级分类会自动算出来。
+**Q: 如何查看所有账户？**
+```bash
+# 先查询账户管理表
+lark-accounting query --table 账户管理表
+```
 
-**Q: 仪表盘数据不更新？**
-A: 公式字段有延迟，可手动刷新或等待几分钟。
+**Q: 支持哪些 AI Agent？**
+所有能执行 shell/Python 的 Agent 都可以调用。
 
 ---
 
@@ -235,6 +236,16 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 
 ---
 
-## 贡献
+## NPM 发布
 
-欢迎提交 Issue 和 Pull Request！
+```bash
+# 登录 npm
+npm login
+
+# 发布（首次）
+npm publish --access public
+
+# 更新版本
+npm version patch
+npm publish
+```
