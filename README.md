@@ -5,7 +5,7 @@
 一个跨平台的命令行工具，支持智能记账、账单查询、财务分析，适用于任何 AI Agent（OpenClaw / Claude Code / Cursor / OpenCode / Hermes 等）。
 
 [![npm](https://img.shields.io/badge/npm-lark--accounting-blue)](https://www.npmjs.com/package/lark-accounting)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 
 ---
 
@@ -232,7 +232,7 @@ lark-accounting query --table 账户管理表
 
 ## 开源协议
 
-MIT License - 详见 [LICENSE](LICENSE) 文件
+MITNC-1.0 - 详见 [LICENSE](LICENSE) 文件
 
 ---
 
